@@ -3,7 +3,7 @@ import razorpay
 app = Flask(__name__)
 
 #  YOUR TEST KEYS
-client = razorpay.Client(auth=("key_id", "ke"))
+client = razorpay.Client(auth=("key_id", "secret_key"))
 
 @app.route("/")
 def home():
