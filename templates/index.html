@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wallet Payment</title>
+
+    <!-- Razorpay Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 100px;
+            background: #0f172a;
+            color: white;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>💰 Wallet Top-Up</h1>
+    <p>Add money to your wallet using Razorpay (Test Mode)</p>
+
+    <button onclick="pay()">Add ₹500</button>
+
+    <script>
+        async function pay() {
+            try {
+                const res = await fetch("/create_order");
+                const order = await res.json();
+
+                var options = {
+                    "key": "key_id", // ✅ your key id
+                    "amount": order.amount,
+                    "currency": "INR",
+                    "name": "Chit Fund Wallet",
+                    "description": "Wallet Top-up",
+                    "order_id": order.id,
+
+                    // 🔥 FORCE SHOW PAYMENT METHODS
+                    "method": {
+                        "upi": true,
+                        "card": true,
+                        "netbanking": true,
+                        "wallet": true
+                    },
+
+                    // ✅ SUCCESS HANDLER
+                    "handler": function (response){
+                        alert("✅ Payment Successful!");
+
+                        fetch("/payment_success", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(response)
+                        });
+                    },
+
+                    // ❌ FAILURE HANDLER (VERY IMPORTANT)
+                    "modal": {
+                        "ondismiss": function(){
+                            alert("❌ Payment Cancelled");
+                        }
+                    },
+
+                    // ❌ PAYMENT FAILED EVENT
+                    "retry": {
+                        "enabled": false
+                    },
+
+                    "prefill": {
+                        "name": "Test User",
+                        "email": "test@example.com",
+                        "contact": "9999999999"
+                    },
+
+                    "theme": {
+                        "color": "#2563eb"
+                    }
+                };
+
+                var rzp = new Razorpay(options);
+
+                // 🔥 HANDLE FAILURE
+                rzp.on('payment.failed', function (response){
+                    console.error(response.error);
+                    alert("❌ Payment Failed");
+                });
+
+                rzp.open();
+
+            } catch (error) {
+                console.error("Error:", error);
+                alert("❌ Backend error!");
+            }
+        }
+    </script>
+
+</body>
+</html>
